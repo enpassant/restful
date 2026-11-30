@@ -10,6 +10,7 @@ Ez a projekt a [JRestful számlapéldát](https://github.com/enpassant/jrestful)
 
 - **[Core](core/README-HU.md)** – API-k, kontextusok, átmenetek, médiatípusok és a Java-kompatibilis JSON- és Link-formátum.
 - **[Szerver](server/README-HU.md)** – a modell illesztése a Roc webszerver-platformhoz, útvonalválasztás, tartalomegyeztetés, jogosultságvizsgálat és válaszlinkek.
+- **[Roux szerver](server-roux/README-HU.md)** – a protokoll kiszolgálása a Roux natív HTTP-típusaival.
 - **[Kliens](client/README-HU.md)** – API-felderítés és linkkövetés reláció, metódus és médiatípus alapján.
 - **[HTTP-segédfüggvények](transport/README-HU.md)** – az adapterek közös fejléc-, médiatípus- és metóduskezelése.
 
@@ -18,6 +19,7 @@ Ez a projekt a [JRestful számlapéldát](https://github.com/enpassant/jrestful)
 - **[Számlamodell](examples/account-core/README-HU.md)** – a közös számla-API és adattípusok.
 - **[Számlakliens](examples/account-client/README-HU.md)** – API-felderítés és a számlaműveletek linkjeinek követése.
 - **[Számlaszerver](examples/account-server/README-HU.md)** – az API kiszolgálása és a számlák SQLite-tárolása.
+- **[Roux számlaszerver](examples/account-server-roux/README-HU.md)** – a számla-API Roux adapterrel és SQLite-tárolóval.
 - **[Platformpróba](examples/platform-probe/README-HU.md)** – a rögzített platform bejövő és kimenő HTTP-felületeinek kipróbálása.
 
 ## REST és RESTful definíciója
@@ -123,11 +125,40 @@ A kliens listáz, számlát hoz létre, befizet és levon, mindkét formában á
 ### Navigáció a szerkesztőben
 
 A projekt gyökerét nyisd meg munkaterületként, és a rögzített nightly `roc experimental-lsp` parancsát használd. A gyökérbeli `main.roc` minden helyi csomag aliasát deklarálja, így a nyelvi szerver közvetlenül megnyitott forrásfájlokban is feloldja az importokat.
+A Roux kód külön munkaterületet használ. A pontos gyökérkönyvtárakat és a fordítóverziót a [Roux példa útmutatója](examples/account-server-roux/README-HU.md#szerkesztői-importfeloldás) adja meg.
 
 ### Teljesítménymérés
 
 Ha a `wrk` elérhető a PATH-on, futtasd a `scripts/benchmark.sh` parancsot. A script egy ideiglenes szerver `GET /` végpontját méri a 18084-es porton, és eldobja a szerver naplóit. A szálak száma, a kapcsolatszám és az időtartam a `-t 4 -c 64 -d 30s` kapcsolókkal vagy a `4 64 30s` három argumentummal adható meg.
 A script újrahasználja a `.cache/benchmark/account-server` binárist. Újrafordításhoz töröld ezt a fájlt.
+
+#### Basic Webserver és Roux összehasonlítása
+
+A mérőgép AMD Ryzen 5 6600H processzorral, 6 maggal és 12 logikai CPU-val
+rendelkezett. Az operációs rendszer 12 GiB RAM-ot látott. A mérés x86-64
+architektúrán, Linux 6.18.60 kernellel futott.
+
+A Basic Webserver 0.22.0 és a Roux 0.7.0 a saját rögzített fordítójával,
+`--opt=speed` módban készült. A szerver a 0–7-es, a `wrk` 4.2.0 a
+8–11-es logikai CPU-kon futott ugyanazon a gépen, loopback kapcsolaton.
+A szerverek kimenete a `/dev/null`-ba került. Minden cella három,
+egyenként 3 másodperces, frissen indított szerverfolyamattal végzett
+futás mediánja. Az 1 kapcsolatos mérés 1, a 64 kapcsolatos 4 kliensszálat
+használt. Az API-válaszok bájtra egyeztek, és Bearer hitelesítéssel
+mindkét szerver ugyanazt a 32 SQLite-számlát listázta.
+
+| Végpont | Kapcsolatok száma | Basic Webserver<br>Másodpercenkénti kérések száma | Roux<br>Másodpercenkénti kérések száma | Basic Webserver<br>Válaszidő 99. percentilise | Roux<br>Válaszidő 99. percentilise |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `GET /` | 1 | 21 671 | 46 297 | 82 µs | 41 µs |
+| `GET /` | 64 | 80 686 | 351 019 | 1,85 ms | 0,30 ms |
+| `GET /auth/account` | 1 | 8 055 | 19 500 | 215 µs | 94 µs |
+| `GET /auth/account` | 64 | 21 076 | 138 012 | 5,06 ms | 1,14 ms |
+
+A Roux 2,1–6,5-szer annyi kérést szolgált ki másodpercenként. A Basic
+mind a hat 64 kapcsolatos futás után időtúllépést adott az ellenőrző
+kérésre, miközben a folyamat még futott. A Roux mind a hat esetben
+HTTP 200-at adott. A Basic 64 kapcsolatos értékei a mérési ablakban
+elért áteresztőképességet mutatják. Az időtúllépés oka ismeretlen.
 
 ### Interoperabilitás
 

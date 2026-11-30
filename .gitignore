@@ -4,3 +4,9 @@
 /accounts.sqlite-*
 /main
 /.zig-cache
+/roux-account-tokens
+/roux-accounts.sqlite
+/roux-accounts.sqlite-*
+/examples/account-server-roux/roux-account-tokens
+/examples/account-server-roux/roux-accounts.sqlite*
+/examples/account-server-roux/serve
