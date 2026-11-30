@@ -1,0 +1,6 @@
+/.cache/
+/tests/interop/target/
+/accounts.sqlite
+/accounts.sqlite-*
+/main
+/.zig-cache

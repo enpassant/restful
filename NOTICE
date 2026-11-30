@@ -1,0 +1,5 @@
+Roc RESTful
+Port of the JRestful HATEOAS model and account example.
+Original project: https://github.com/enpassant/jrestful
+Original author: Enpassant (io.github.enpassant)
+Licensed under the Apache License, Version 2.0; see LICENSE.
