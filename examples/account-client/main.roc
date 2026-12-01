@@ -10,6 +10,7 @@ app [Context, program] {
 }
 
 import AccountDemo
+import BasicWebserver
 import pf.Env
 import pf.Stdout
 import pf.UnixTime
@@ -25,7 +26,7 @@ init! = || {
 		Err(err) => return Err(EntryPointEnv(err))
 	}
 	start = UnixTime.now!().nanos_since_epoch()
-	result = AccountDemo.run!(url)
+	result = AccountDemo.run!(url, BasicWebserver.primitives)
 	elapsed = (UnixTime.now!().nanos_since_epoch() - start) / 1_000_000
 	Stdout.line!("[account-client] Running time ${elapsed.to_str()} ms") ?? {}
 	_ = result?

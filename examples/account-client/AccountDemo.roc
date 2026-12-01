@@ -3,10 +3,10 @@ import client.RestClient
 import pf.Stdout
 
 AccountDemo :: [].{
-	run! = |url| {
+	run! = |url, primitives| {
 		base = RestClient.config(url)
 		log!("Request GET api")
-		session = RestClient.connect!({ ..base, credentials: |_| "Basic YWRtaW46eHh4" })?
+		session = RestClient.connect!({ ..base, credentials: |_| "Basic YWRtaW46eHh4" }, primitives)?
 		log_response!("api", session.root)
 		log!("Request GET accounts")
 		listed = RestClient.get!(session, session.root, "accounts")?
