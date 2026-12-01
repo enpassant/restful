@@ -9,6 +9,7 @@ This project ports the [JRestful account example](https://github.com/enpassant/j
 ### Library modules
 
 - **[Core](core/README.md)** defines APIs, contexts, transitions, media types, and the Java-compatible JSON and Link formats.
+- **[Server core](server-core/README.md)** dispatches requests with platform operations supplied by the adapter.
 - **[Server](server/README.md)** connects the model to the Roc web server platform. It selects routes, negotiates representations, applies authorization, and adds links.
 - **[Roux server](server-roux/README.md)** serves the same protocol through Roux’s native HTTP types.
 - **[Client](client/README.md)** discovers the API and follows links by relation, method, and media type.

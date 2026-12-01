@@ -4,6 +4,7 @@ app [Context, program] {
 	pf: platform "https://github.com/Eldhus/roux/releases/download/v0.7.0/BGApYDUtwnWb66HGcqeresBmn2n2a5FaP1xZjsLQF39B.tar.zst",
 	roc: "nightly-2026-10-24-f6c6cfb",
 	roux_server: "../../server-roux/main.roc",
+	server_core: "../../server-core/main.roc",
 }
 
 import AccountService

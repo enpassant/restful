@@ -9,6 +9,7 @@ Ez a projekt a [JRestful számlapéldát](https://github.com/enpassant/jrestful)
 ### Könyvtármodulok
 
 - **[Core](core/README-HU.md)** – API-k, kontextusok, átmenetek, médiatípusok és a Java-kompatibilis JSON- és Link-formátum.
+- **[Közös szerver](server-core/README-HU.md)** – kérésfeldolgozás az adaptertől kapott platformműveletekkel.
 - **[Szerver](server/README-HU.md)** – a modell illesztése a Roc webszerver-platformhoz, útvonalválasztás, tartalomegyeztetés, jogosultságvizsgálat és válaszlinkek.
 - **[Roux szerver](server-roux/README-HU.md)** – a protokoll kiszolgálása a Roux natív HTTP-típusaival.
 - **[Kliens](client/README-HU.md)** – API-felderítés és linkkövetés reláció, metódus és médiatípus alapján.

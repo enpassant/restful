@@ -6,6 +6,7 @@ app [Context, program] {
 	pf: platform "https://github.com/roc-lang/basic-webserver/releases/download/0.22.0/BM2BUXA8mwbcoKPUfRV8cLtsUdnsSBPwjNLPRUJQAQ7Q.tar.zst",
 	roc: "nightly-2026-11-15-f25da45",
 	server: "../../server/main.roc",
+	server_core: "../../server-core/main.roc",
 	transport: "../../transport/main.roc",
 }
 
