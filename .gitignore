@@ -10,3 +10,8 @@
 /examples/account-server-roux/roux-account-tokens
 /examples/account-server-roux/roux-accounts.sqlite*
 /examples/account-server-roux/serve
+/.idea/codeStyles/codeStyleConfig.xml
+/.idea/misc.xml
+/.idea/modules.xml
+/.idea/restful.iml
+/.idea/vcs.xml

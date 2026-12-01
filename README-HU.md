@@ -130,36 +130,7 @@ A Roux kód külön munkaterületet használ. A pontos gyökérkönyvtárakat é
 
 ### Teljesítménymérés
 
-Ha a `wrk` elérhető a PATH-on, futtasd a `scripts/benchmark.sh` parancsot. A script egy ideiglenes szerver `GET /` végpontját méri a 18084-es porton, és eldobja a szerver naplóit. A szálak száma, a kapcsolatszám és az időtartam a `-t 4 -c 64 -d 30s` kapcsolókkal vagy a `4 64 30s` három argumentummal adható meg.
-A script újrahasználja a `.cache/benchmark/account-server` binárist. Újrafordításhoz töröld ezt a fájlt.
-
-#### Basic Webserver és Roux összehasonlítása
-
-A mérőgép AMD Ryzen 5 6600H processzorral, 6 maggal és 12 logikai CPU-val
-rendelkezett. Az operációs rendszer 12 GiB RAM-ot látott. A mérés x86-64
-architektúrán, Linux 6.18.60 kernellel futott.
-
-A Basic Webserver 0.22.0 és a Roux 0.7.0 a saját rögzített fordítójával,
-`--opt=speed` módban készült. A szerver a 0–7-es, a `wrk` 4.2.0 a
-8–11-es logikai CPU-kon futott ugyanazon a gépen, loopback kapcsolaton.
-A szerverek kimenete a `/dev/null`-ba került. Minden cella három,
-egyenként 3 másodperces, frissen indított szerverfolyamattal végzett
-futás mediánja. Az 1 kapcsolatos mérés 1, a 64 kapcsolatos 4 kliensszálat
-használt. Az API-válaszok bájtra egyeztek, és Bearer hitelesítéssel
-mindkét szerver ugyanazt a 32 SQLite-számlát listázta.
-
-| Végpont | Kapcsolatok száma | Basic Webserver<br>Másodpercenkénti kérések száma | Roux<br>Másodpercenkénti kérések száma | Basic Webserver<br>Válaszidő 99. percentilise | Roux<br>Válaszidő 99. percentilise |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| `GET /` | 1 | 21 671 | 46 297 | 82 µs | 41 µs |
-| `GET /` | 64 | 80 686 | 351 019 | 1,85 ms | 0,30 ms |
-| `GET /auth/account` | 1 | 8 055 | 19 500 | 215 µs | 94 µs |
-| `GET /auth/account` | 64 | 21 076 | 138 012 | 5,06 ms | 1,14 ms |
-
-A Roux 2,1–6,5-szer annyi kérést szolgált ki másodpercenként. A Basic
-mind a hat 64 kapcsolatos futás után időtúllépést adott az ellenőrző
-kérésre, miközben a folyamat még futott. A Roux mind a hat esetben
-HTTP 200-at adott. A Basic 64 kapcsolatos értékei a mérési ablakban
-elért áteresztőképességet mutatják. Az időtúllépés oka ismeretlen.
+A futtatás módja, a mérési környezet és a Basic Webserver, a Roux, valamint a Java/Vert.x eredményei a [teljesítménymérések dokumentumában](BENCHMARK-HU.md) találhatók.
 
 ### Interoperabilitás
 

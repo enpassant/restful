@@ -130,35 +130,7 @@ Roux code uses a separate workspace. See the [Roux example guide](examples/accou
 
 ### Benchmark
 
-Run `scripts/benchmark.sh` with `wrk` on PATH. It measures `GET /` on a temporary server on port 18084 and discards the server logs. Set threads, connections, and duration with `-t 4 -c 64 -d 30s` or pass all three as `4 64 30s`.
-The script reuses `.cache/benchmark/account-server`. Remove that binary to rebuild.
-
-#### Basic Webserver compared with Roux
-
-Test machine: AMD Ryzen 5 6600H, 6 cores and 12 logical CPUs, 12 GiB of
-OS-visible RAM, x86-64 Linux 6.18.60.
-
-Both servers were built with `--opt=speed` using their pinned compilers
-(Basic Webserver 0.22.0 and Roux 0.7.0). The server ran on logical CPUs
-0–7 and `wrk` 4.2.0 on CPUs 8–11 of the same machine over loopback.
-Server output went to `/dev/null`. Each cell is the median of three
-3-second runs, each with a fresh server process. The 1-connection runs
-used 1 client thread, and the 64-connection runs used 4. Both servers
-returned identical API bytes and listed the same 32 SQLite accounts
-when called with Bearer authentication.
-
-| Endpoint | Number of connections | Basic Webserver<br>Requests per second | Roux<br>Requests per second | Basic Webserver<br>99th-percentile response time | Roux<br>99th-percentile response time |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| `GET /` | 1 | 21,671 | 46,297 | 82 µs | 41 µs |
-| `GET /` | 64 | 80,686 | 351,019 | 1.85 ms | 0.30 ms |
-| `GET /auth/account` | 1 | 8,055 | 19,500 | 215 µs | 94 µs |
-| `GET /auth/account` | 64 | 21,076 | 138,012 | 5.06 ms | 1.14 ms |
-
-Roux served 2.1–6.5 times as many requests per second. After each of the
-six 64-connection runs, the Basic process was still running but its health
-check timed out. Roux returned HTTP 200 after all six runs. The Basic
-figures at 64 connections describe throughput during the measured
-window. The cause of the timeouts was undetermined.
+See [Benchmarks](BENCHMARK.md) for running instructions, the test environment, and results for Basic Webserver, Roux, and Java/Vert.x.
 
 ### Interoperability
 
