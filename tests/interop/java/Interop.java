@@ -45,7 +45,15 @@ public class Interop {
           .add(BasicAuthHandler.create(auth)).add(JWTAuthHandler.create(auth.getJwtAuth())));
         router.route().handler(BodyHandler.create());
         new AccountRestServer(new VertxRestServer(router), new AccountManager());
-        vertx.createHttpServer().requestHandler(router).listen(Integer.parseInt(args[1]), "127.0.0.1")
+        vertx.deployVerticle(() -> new io.vertx.core.AbstractVerticle() {
+          @Override public void start(io.vertx.core.Promise<Void> started) {
+            vertx.createHttpServer().requestHandler(router).listen(Integer.parseInt(args[1]), "127.0.0.1")
+              .onComplete(outcome -> {
+                if (outcome.succeeded()) started.complete();
+                else started.fail(outcome.cause());
+              });
+          }
+        }, new io.vertx.core.DeploymentOptions().setInstances(Math.min(8, Runtime.getRuntime().availableProcessors())))
           .toCompletionStage().toCompletableFuture().get(30, TimeUnit.SECONDS);
         System.out.println("JAVA_SERVER_READY");
       } catch (Exception failure) {

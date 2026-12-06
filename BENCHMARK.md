@@ -7,91 +7,62 @@
 Run `scripts/benchmark.sh` with `wrk` on PATH. It measures `GET /` on a temporary server on port 18084 and discards the server logs. Set threads, connections, and duration with `-t 4 -c 64 -d 30s` or pass all three as `4 64 30s`.
 The script reuses `.cache/benchmark/account-server`. Remove that binary to rebuild.
 
-## Basic Webserver and Roux with the platform-independent server core
+## Test setup
 
-Both servers used the platform-independent server core.
+The measurements ran on an AMD Ryzen 5 6600H with 6 cores, 12 logical
+CPUs, 12 GiB of OS-visible RAM, and x86-64 Linux 6.18.60. The servers
+ran on logical CPUs 0–7 and `wrk` 4.2.0 on CPUs 8–11 over loopback.
+Server output went to `/dev/null`. The client used one thread for one
+connection and four threads for 64 connections. The tables report
+median throughput and median 99th-percentile response time across
+three 3-second runs.
 
-The test machine ran x86-64 Linux 6.18.60 on an AMD Ryzen 5 6600H
-with 6 cores, 12 logical CPUs, and 12 GiB of OS-visible RAM.
+Basic Webserver 0.22.0, Roux 0.7.0, and Roxum 0.5.0 were built with
+`--opt=speed`. Basic Webserver and Roux used the platform-independent
+server core and SQLite. The Basic Webserver measurements and the Roux
+Bearer measurements started a fresh server process for each run. For
+the other configurations, a fresh process warmed up for 12 seconds
+and then served all three measured runs.
 
-Both servers were built with `--opt=speed` using their pinned compilers
-(Basic Webserver 0.22.0 and Roux 0.7.0). The server ran on logical CPUs
-0–7 and `wrk` 4.2.0 on CPUs 8–11 of the same machine over loopback.
-Server output went to `/dev/null`. Each cell is the median of three
-3-second runs, each with a fresh server process. The 1-connection runs
-used 1 client thread, and the 64-connection runs used 4. The account-list workload used 32 SQLite accounts and Bearer
-authentication.
+Roxum used a 10-connection pool to access PostgreSQL 17 in Podman.
+Java/Vert.x and Quarkus 3.40.1.2 ran on OpenJDK 21.0.12.1 and kept
+accounts in memory. The standalone Vert.x harness used eight event
+loops. Both Java servers serialized their API description at startup.
+The Quarkus Bearer test used a token signed outside the server.
+Every account-list test served 32 accounts.
 
-| Endpoint | Number of connections | Basic Webserver<br>Requests per second | Roux<br>Requests per second | Basic Webserver<br>99th-percentile response time | Roux<br>99th-percentile response time | Roux / Basic Webserver<br>Throughput ratio |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `GET /` | 1 | 21,875 | 45,131 | 74 µs | 37 µs | 2.06× |
-| `GET /` | 64 | 81,688 | 353,335 | 1.66 ms | 258 µs | 4.33× |
-| `GET /auth/account` | 1 | 7,740 | 19,391 | 256 µs | 93 µs | 2.51× |
-| `GET /auth/account` | 64 | 21,014 | 136,434 | 5.01 ms | 1.10 ms | 6.49× |
+## API description
 
-## Roux compared with Java/Vert.x
+| Server | Endpoint | Authentication | Number of connections | Requests per second | 99th-percentile response time |
+| --- | --- | --- | ---: | ---: | ---: |
+| Basic Webserver | `GET /` | — | 1 | 21,875 | 74 µs |
+| Basic Webserver | `GET /` | — | 64 | 81,688 | 1.66 ms |
+| Roux | `GET /` | — | 1 | 45,184 | 36 µs |
+| Roux | `GET /` | — | 64 | 351,774 | 209 µs |
+| Roxum | `GET /` | — | 1 | 35,080 | 39 µs |
+| Roxum | `GET /` | — | 64 | 327,576 | 1.26 ms |
+| Java/Vert.x | `GET /` | — | 1 | 40,040 | 59 µs |
+| Java/Vert.x | `GET /` | — | 64 | 307,629 | 3.10 ms |
+| Quarkus | `GET /` | — | 1 | 31,295 | 112 µs |
+| Quarkus | `GET /` | — | 64 | 266,110 | 4.08 ms |
 
-The speed-optimized Roux binary was measured against the JRestful
-Java/Vert.x reference server running OpenJDK 21.0.10 on the same machine
-with the same CPU allocation. For each server and workload, 12 seconds
-of warm-up preceded three measured 3-second runs on the same process.
-The table reports the median throughput and 99th-percentile response
-time across the three runs. All 24 measured runs completed without
-socket or HTTP status errors reported by `wrk`.
+## Account listing
 
-Both servers returned the same 32 accounts using Basic authentication
-on each request. Roux read from SQLite, and the Java example read from
-memory. The entry points advertised the same transitions and media
-types, with differences in descriptive text. The figures describe how
-the two complete example servers perform.
-
-| Endpoint | Number of connections | Java/Vert.x<br>Requests per second | Roux<br>Requests per second | Java/Vert.x<br>99th-percentile response time | Roux<br>99th-percentile response time | Roux / Java/Vert.x<br>Throughput ratio |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `GET /` | 1 | 26,604 | 45,184 | 76 µs | 36 µs | 1.70× |
-| `GET /` | 64 | 42,858 | 351,774 | 2.14 ms | 209 µs | 8.21× |
-| `GET /auth/account` | 1 | 22,986 | 19,535 | 83 µs | 80 µs | 0.85× |
-| `GET /auth/account` | 64 | 34,582 | 137,390 | 2.59 ms | 1.14 ms | 3.97× |
-
-## Roxum with PostgreSQL
-
-The Roxum 0.5.0 account server was built with Roc 0.1.0-RC2 and
-`--opt=speed`. PostgreSQL 17 ran in Podman with a connection pool
-limit of 10 in the app. Roxum and PostgreSQL ran on logical CPUs 0–7
-and `wrk` 4.2.0 on CPUs 8–11 of the Ryzen 5 6600H machine above.
-Server output went to `/dev/null`. The 1-connection load used one
-client thread and the 64-connection load used four.
-
-Each workload started a fresh Roxum process. A 12-second warm-up
-preceded three measured 3-second runs on that process. The table
-reports median throughput and median 99th-percentile response time.
-`wrk` reported zero socket or HTTP status errors across all 18
-measured runs. Account listing used the same 32 accounts as the
-earlier measurements, with separate Basic and Bearer runs.
-
-| Endpoint | Authentication | Number of connections | Roxum<br>Requests per second | Roxum<br>99th-percentile response time |
-| --- | --- | ---: | ---: | ---: |
-| `GET /` | None | 1 | 35,080 | 39 µs |
-| `GET /` | None | 64 | 327,576 | 1.26 ms |
-| `GET /auth/account` | Basic | 1 | 4,475 | 344 µs |
-| `GET /auth/account` | Basic | 64 | 23,478 | 12.30 ms |
-| `GET /auth/account` | Bearer | 1 | 4,542 | 336 µs |
-| `GET /auth/account` | Bearer | 64 | 23,613 | 12.25 ms |
-
-### Comparison with earlier measurements
-
-The figures are requests per second. The Java/Vert.x figures and the
-Roux figures measured alongside them used Basic authentication. The
-Basic Webserver and Roux comparison used Bearer authentication and
-a fresh process per run. Account listing measures the full request
-path, including the PostgreSQL connection for Roxum, SQLite reads for
-the two earlier Roc servers, and in-memory reads for the Java example.
-Serving `GET /` requires no account-table read on any of the servers.
-
-| Endpoint | Authentication | Number of connections | Basic Webserver | Roux from the Basic Webserver comparison | Java/Vert.x | Roux from the Java/Vert.x comparison | Roxum with PostgreSQL |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `GET /` | None | 1 | 21,875 | 45,131 | 26,604 | 45,184 | 35,080 |
-| `GET /` | None | 64 | 81,688 | 353,335 | 42,858 | 351,774 | 327,576 |
-| `GET /auth/account` | Basic | 1 | — | — | 22,986 | 19,535 | 4,475 |
-| `GET /auth/account` | Basic | 64 | — | — | 34,582 | 137,390 | 23,478 |
-| `GET /auth/account` | Bearer | 1 | 7,740 | 19,391 | — | — | 4,542 |
-| `GET /auth/account` | Bearer | 64 | 21,014 | 136,434 | — | — | 23,613 |
+| Server | Endpoint | Authentication | Number of connections | Requests per second | 99th-percentile response time |
+| --- | --- | --- | ---: | ---: | ---: |
+| Basic Webserver | `GET /auth/account` | Bearer | 1 | 7,740 | 256 µs |
+| Basic Webserver | `GET /auth/account` | Bearer | 64 | 21,014 | 5.01 ms |
+| Roux | `GET /auth/account` | Basic | 1 | 19,535 | 80 µs |
+| Roux | `GET /auth/account` | Basic | 64 | 137,390 | 1.14 ms |
+| Roux | `GET /auth/account` | Bearer | 1 | 19,391 | 93 µs |
+| Roux | `GET /auth/account` | Bearer | 64 | 136,434 | 1.10 ms |
+| Roxum | `GET /auth/account` | Basic | 1 | 4,475 | 344 µs |
+| Roxum | `GET /auth/account` | Basic | 64 | 23,478 | 12.30 ms |
+| Roxum | `GET /auth/account` | Bearer | 1 | 4,542 | 336 µs |
+| Roxum | `GET /auth/account` | Bearer | 64 | 23,613 | 12.25 ms |
+| Java/Vert.x | `GET /auth/account` | Basic | 1 | 19,976 | 462 µs |
+| Java/Vert.x | `GET /auth/account` | Basic | 64 | 144,777 | 3.25 ms |
+| Quarkus | `GET /account` | Basic | 1 | 18,212 | 121 µs |
+| Quarkus | `GET /account` | Basic | 64 | 121,496 | 3.63 ms |
+| Quarkus | `GET /account` | Bearer | 1 | 9,540 | 347 µs |
+| Quarkus | `GET /account` | Bearer | 64 | 44,267 | 4.10 ms |
