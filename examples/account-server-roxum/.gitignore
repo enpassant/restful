@@ -1,0 +1,4 @@
+/config/local.toml
+/config/postgres-password
+/vendor/
+/account-server-roxum

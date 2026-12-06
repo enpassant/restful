@@ -53,3 +53,48 @@ példaszerver viselkedését mutatja.
 | `GET /` | 64 | 42 858 | 351 774 | 2,14 ms | 209 µs | 8,21× |
 | `GET /auth/account` | 1 | 22 986 | 19 535 | 83 µs | 80 µs | 0,85× |
 | `GET /auth/account` | 64 | 34 582 | 137 390 | 2,59 ms | 1,14 ms | 3,97× |
+
+## Roxum és PostgreSQL
+
+A Roxum 0.5.0 számlaszervert Roc 0.1.0-RC2-vel, `--opt=speed` módban
+fordítottuk. A PostgreSQL 17 Podman-konténerben futott, a kapcsolatpool
+felső határa 10 volt. A Roxum és a PostgreSQL a 0–7-es, a `wrk` 4.2.0
+a 8–11-es logikai CPU-kon futott a fenti Ryzen 5 6600H gépen. A szerver
+kimenete a `/dev/null`-ba került. Az 1 kapcsolatos terhelést egy, a
+64 kapcsolatosat négy kliensszál adta.
+
+Beállításonként egy friss Roxum folyamatot 12 másodpercig melegítettünk
+be, majd ugyanazon a folyamaton három 3 másodperces futást mértünk.
+A táblázat az áteresztőképesség és a 99. percentilis válaszidő mediánját
+mutatja. Mind a 18 mért futás során hibamentes volt a `wrk` socket- és
+HTTP-státuszellenőrzése. A számlalistázás a korábbi mérések 32 számláját
+használta, külön Basic és Bearer futásokkal.
+
+| Végpont | Hitelesítés | Kapcsolatok száma | Roxum<br>Másodpercenkénti kérések száma | Roxum<br>Válaszidő 99. percentilise |
+| --- | --- | ---: | ---: | ---: |
+| `GET /` | Nincs | 1 | 35 080 | 39 µs |
+| `GET /` | Nincs | 64 | 327 576 | 1,26 ms |
+| `GET /auth/account` | Basic | 1 | 4 475 | 344 µs |
+| `GET /auth/account` | Basic | 64 | 23 478 | 12,30 ms |
+| `GET /auth/account` | Bearer | 1 | 4 542 | 336 µs |
+| `GET /auth/account` | Bearer | 64 | 23 613 | 12,25 ms |
+
+### Összevetés a korábbi mérésekkel
+
+Az értékek a másodpercenként kiszolgált kérések számát mutatják. A
+Java/Vert.x oszlophoz és a mellette mért Roux-értékhez a Basic mérés
+tartozik. A Basic Webserver és a vele mért Roux Bearer hitelesítést és
+futásonként friss folyamatot használt. A számlalistázás a teljes
+kiszolgálási utat méri, beleértve a PostgreSQL-kapcsolatot a Roxumnál,
+az SQLite-olvasást a két korábbi Roc szervernél és a memóriából
+olvasást a Java-példánál. A `GET /` kiszolgálásához egyik szerver sem
+olvassa a számlatáblát.
+
+| Végpont | Hitelesítés | Kapcsolatok száma | Basic Webserver | Roux a Basic Webserver méréséből | Java/Vert.x | Roux a Java/Vert.x méréséből | Roxum és PostgreSQL |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `GET /` | Nincs | 1 | 21 875 | 45 131 | 26 604 | 45 184 | 35 080 |
+| `GET /` | Nincs | 64 | 81 688 | 353 335 | 42 858 | 351 774 | 327 576 |
+| `GET /auth/account` | Basic | 1 | — | — | 22 986 | 19 535 | 4 475 |
+| `GET /auth/account` | Basic | 64 | — | — | 34 582 | 137 390 | 23 478 |
+| `GET /auth/account` | Bearer | 1 | 7 740 | 19 391 | — | — | 4 542 |
+| `GET /auth/account` | Bearer | 64 | 21 014 | 136 434 | — | — | 23 613 |

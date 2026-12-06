@@ -12,6 +12,7 @@ This project ports the [JRestful account example](https://github.com/enpassant/j
 - **[Server core](server-core/README.md)** dispatches requests with platform operations supplied by the adapter.
 - **[Server](server/README.md)** connects the model to the Roc web server platform. It selects routes, negotiates representations, applies authorization, and adds links.
 - **[Roux server](server-roux/README.md)** serves the same protocol through Roux’s native HTTP types.
+- **[Roxum server](server-roxum/README.md)** uses the shared server core with the Roxum platform.
 - **[Client](client/README.md)** discovers the API and follows links by relation, method, and media type.
 - **[Transport](transport/README.md)** shares HTTP header, media type, and method handling between the adapters.
 
@@ -21,6 +22,8 @@ This project ports the [JRestful account example](https://github.com/enpassant/j
 - **[Account client](examples/account-client/README.md)** discovers the API and follows links through an account workflow.
 - **[Account server](examples/account-server/README.md)** serves the account API and persists records in SQLite.
 - **[Roux account server](examples/account-server-roux/README.md)** runs the account API with the Roux adapter and SQLite store.
+- **[Roxum server probe](examples/roxum-server-probe/README.md)** demonstrates API discovery and a PUT transition.
+- **[Roxum account server](examples/account-server-roxum/README.md)** runs the account API with PostgreSQL and includes Podman setup instructions.
 - **[Platform probe](examples/platform-probe/README.md)** exercises the pinned platform's inbound and outbound HTTP interfaces.
 
 ## Definitions of REST and RESTful

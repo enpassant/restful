@@ -12,6 +12,7 @@ Ez a projekt a [JRestful számlapéldát](https://github.com/enpassant/jrestful)
 - **[Közös szerver](server-core/README-HU.md)** – kérésfeldolgozás az adaptertől kapott platformműveletekkel.
 - **[Szerver](server/README-HU.md)** – a modell illesztése a Roc webszerver-platformhoz, útvonalválasztás, tartalomegyeztetés, jogosultságvizsgálat és válaszlinkek.
 - **[Roux szerver](server-roux/README-HU.md)** – a protokoll kiszolgálása a Roux natív HTTP-típusaival.
+- **[Roxum szerver](server-roxum/README-HU.md)** – a közös szervermag használata a Roxum platformmal.
 - **[Kliens](client/README-HU.md)** – API-felderítés és linkkövetés reláció, metódus és médiatípus alapján.
 - **[HTTP-segédfüggvények](transport/README-HU.md)** – az adapterek közös fejléc-, médiatípus- és metóduskezelése.
 
@@ -21,6 +22,8 @@ Ez a projekt a [JRestful számlapéldát](https://github.com/enpassant/jrestful)
 - **[Számlakliens](examples/account-client/README-HU.md)** – API-felderítés és a számlaműveletek linkjeinek követése.
 - **[Számlaszerver](examples/account-server/README-HU.md)** – az API kiszolgálása és a számlák SQLite-tárolása.
 - **[Roux számlaszerver](examples/account-server-roux/README-HU.md)** – a számla-API Roux adapterrel és SQLite-tárolóval.
+- **[Roxum szerverpróba](examples/roxum-server-probe/README-HU.md)** – API-felderítés és egy PUT átmenet bemutatása.
+- **[Roxum számlaszerver](examples/account-server-roxum/README-HU.md)** – a számla-API PostgreSQL-tárolóval és Podman-indítási útmutatóval.
 - **[Platformpróba](examples/platform-probe/README-HU.md)** – a rögzített platform bejövő és kimenő HTTP-felületeinek kipróbálása.
 
 ## REST és RESTful definíciója

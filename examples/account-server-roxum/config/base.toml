@@ -1,0 +1,9 @@
+[listen]
+port = 8000
+
+[database]
+host = "127.0.0.1"
+port = 15432
+name = "restful"
+user = "restful"
+password_file = "config/postgres-password"
